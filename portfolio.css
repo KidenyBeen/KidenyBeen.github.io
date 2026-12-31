@@ -46,15 +46,9 @@ article .links a:first-child,.detail a,summary{color:var(--mint)}
 .detail nav{width:100%;justify-content:space-between}
 
 #profile{border-top:1px solid var(--line);border-bottom:none}
-#profile details{border-top:1px solid var(--line)}
-#profile summary{display:grid;grid-template-columns:180px 1fr auto;align-items:center;gap:12px;padding:22px 0;cursor:pointer;list-style:none}
-#profile summary::-webkit-details-marker{display:none}
-#profile summary:after{content:'+';color:var(--mint);font:24px monospace}
-#profile details[open] summary:after{content:'−'}
-#profile summary:hover strong{color:var(--mint)}
 #profile p{max-width:760px;margin:0 0 18px 192px;line-height:1.9;color:#c3cedc}
 #profile p:last-child{margin-bottom:34px}
-@media(max-width:760px){#profile summary{grid-template-columns:1fr auto;gap:4px}#profile small{grid-column:1/-1}#profile p{margin-left:0}}
+@media(max-width:760px){#profile h3{grid-template-columns:1fr;gap:4px}#profile small{grid-column:1/-1}#profile p{margin-left:0}}
 
 #about figure{display:grid;place-items:center;background:none}
 #about img{position:static;display:block;width:min(100%,324px);height:auto;border-radius:16px;border:1px solid var(--line)}
@@ -63,3 +57,7 @@ article .links a:first-child,.detail a,summary{color:var(--mint)}
 #resume .row,#contact .row{padding:12px 0}
 footer{text-align:right;padding:24px 0}
 @media(max-width:760px){#about figure{align-self:center;width:65%;max-width:245px}#about p br{display:none}.cta{margin-right:12px;padding:10px 14px}#about a{font-size:14px}}
+#resume .grade{display:inline-block;width:auto;margin-left:12px;white-space:nowrap}
+#profile article{border:0;border-top:1px solid var(--line);padding:0}
+#profile h3{display:grid;grid-template-columns:180px 1fr;gap:12px;align-items:center;margin:0;padding:22px 0}
+@media(max-width:760px){#profile h3{grid-template-columns:1fr;gap:4px}}
