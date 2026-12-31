@@ -14,7 +14,7 @@ h2{font-size:clamp(24px,3vw,38px);line-height:1.4;letter-spacing:-.05em;margin:1
 #about h2{font-size:clamp(22px,2.3vw,31px);margin-bottom:16px}
 p,figcaption,.row{color:#acbbc9}p{margin:0 0 30px}
 .cta,button{display:inline-block;background:var(--mint);color:#091420;padding:11px 21px;border-radius:7px;margin-right:22px;font-weight:bold}.cta:hover{background:white;color:black}
-figure{margin:0;width:47%;background:radial-gradient(ellipse,#173443,transparent 70%);text-align:center}canvas{width:100%;display:block}
+figure{margin:0;width:47%;background:radial-gradient(ellipse,#173443,transparent 70%);text-align:center}
 aside{justify-content:space-around;border-block:1px solid var(--line);padding:24px 0;font:600 20px Consolas,monospace}
 button{background:#17202d;color:#c4cdd8;cursor:pointer;border:0;margin:0 6px 0 0;font-size:14px;padding:10px 15px}
 button[aria-pressed=true],button:hover{background:var(--mint);color:#091420}
@@ -55,3 +55,11 @@ article .links a:first-child,.detail a,summary{color:var(--mint)}
 #profile p{max-width:760px;margin:0 0 18px 192px;line-height:1.9;color:#c3cedc}
 #profile p:last-child{margin-bottom:34px}
 @media(max-width:760px){#profile summary{grid-template-columns:1fr auto;gap:4px}#profile small{grid-column:1/-1}#profile p{margin-left:0}}
+
+#about figure{display:grid;place-items:center;background:none}
+#about img{position:static;display:block;width:min(100%,324px);height:auto;border-radius:16px;border:1px solid var(--line)}
+#about p{font-size:15px}
+#resume,#contact{padding:36px 0}
+#resume .row,#contact .row{padding:12px 0}
+footer{text-align:right;padding:24px 0}
+@media(max-width:760px){#about figure{align-self:center;width:65%;max-width:245px}#about p br{display:none}.cta{margin-right:12px;padding:10px 14px}#about a{font-size:14px}}
