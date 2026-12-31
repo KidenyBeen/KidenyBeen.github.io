@@ -1,0 +1,91 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>트리키타워 모작 · 안재모</title><link rel="stylesheet" href="../portfolio.css"></head>
+<body id="top"><header><nav><a href="../index.html#item3">← 목록으로</a><a href="../index.html#contact">연락처</a></nav></header>
+<main class="detail"><small> 2024년 5월 15일 → 2024년 6월 16일  ·  협업</small><h1>트리키타워 모작</h1><strong>C++ · Windows API · Box2D</strong><p class="lead">두 명이 함께 만든 블록 쌓기 게임에서 메인 게임 로직을 맡았습니다. 3D 프레임워크를 2D 게임에 맞게 바꾸고 Box2D를 연결해 블록의 충돌을 처리했습니다.</p><div class="links"><a href="https://youtu.be/a_4RoOg3yng">시연 영상 ↗</a><a href="https://github.com/KidenyBeen/WindowProject">GitHub ↗</a></div>
+<section><h2>개발 기록</h2><p><em>🎨 프로젝트 한 줄 설명 !</em></p><p>C++와 게임을 외부 상용 엔진 없이 기본 이론을 가지고 설계를 해보고 개발 해보았던 프로젝트!!</p><p>외부 라이브러리 직접 적용해 충돌 처리를 계산 해보는 첫 프로젝트!! 모든 것이 생소하고 기억에 남는 소중한 프로젝트입니다.</p><blockquote><em><strong>개발 정보</strong></em></blockquote><p><strong>개발 기간:</strong> 2024/05/15 ~ 2024/06/16</p><p><strong>팀 구성:  2</strong>인</p><p><strong>담당 업무:</strong> 메인 게임 로직 개발</p><p><strong>🔗 </strong>https://youtu.be/a_4RoOg3yng</p><blockquote><em><strong>회고</strong></em></blockquote><p>C++이 친숙하지 않던 시기에 처음으로 시도해본 팀 프로젝트로 호기롭게 외부 라이브러리를 적용해서 평소 좋아했던 게임을 모작해보기로 결정하였고 완성하는데 리스크가 매우 컸던 프로젝트입니다. 이때 게임 엔진이 아닌 Window API와 같은 저수준 API를 활용한 것은 처음이었으며 게임 개발에 기반 프레임워크를 어떻게 작성 해야 하는지 가이드라인을 잘 모르던 시절에서 다른 전공에 있던 3D 프레임 워크를 2D로 잡아 뜯어가며 게임 프로그래밍에 메인 프레임워크를 익히고 능숙해질 수 있던 매우 중요한 프로젝트입니다. </p><h3>01. 담당 기능 개발</h3><p>Box2D를 이용해 충돌체와 Object 연결 </p><details><summary>코드 보기</summary><pre><code>b2Body* CreatePhysicsBody(b2World&amp; world, float x, float y, float width, float height)
+{
+	// 바디 정의
+	b2BodyDef bodyDef;
+	bodyDef.type = b2_dynamicBody; // 동적 바디
+	bodyDef.position.Set(x, y); // 초기 위치 설정
+
+	// 바디 생성
+	b2Body* body = world.CreateBody(&amp;bodyDef);
+
+	// 사각형 모양 정의
+	b2PolygonShape dynamicBox;
+	dynamicBox.SetAsBox(width / 2.0f, height / 2.0f);
+
+	// 피처 정의
+	b2FixtureDef fixtureDef;
+	fixtureDef.shape = &amp;dynamicBox;
+	fixtureDef.density = 100.0f; // 밀도
+	fixtureDef.friction = 1.0f; // 마찰력
+
+	// 피처를 바디에 추가
+	body-&gt;CreateFixture(&amp;fixtureDef);
+
+	return body;
+}</code></pre></details><p>각 테트릭스 블럭 Object들은 모두 자신에 Mesh 형태에 맞춰 충돌 Body를 이것과 동일 혹은 유사한 방식으로 적용합니다.</p><p>실시간 Object 생성 &amp; 삭제</p><details><summary>코드 보기</summary><pre><code>virtual int RunTimeBuildObject(int index, Player* pPlayer)
+{
+	GameObject* pNewObject = NULL;
+	if (pPlayer == m_pPlayer)
+		pNewObject = m_pNextGameObjectOne;
+	else if (pPlayer == m_pPlayer2)
+		pNewObject = m_pNextGameObjectTwo;
+	Point2D spawnPosition = pPlayer-&gt;GetCamera()-&gt;GetPosition();
+
+	swtich(index)
+	{
+		```
+	}
+	
+	pNewObject-&gt;m_pBody-&gt;SetGravityScale(0.0f);
+	
+	if (pPlayer == m_pPlayer)
+	{
+		m_objects.push_back(pNewObject);
+		m_nObjectsOne = m_objects.size();
+		return m_nObjectsOne - 1;
+	}
+	
+	else if (pPlayer == m_pPlayer2)
+	{
+		printf(&quot;플레이어2가 작동했어&quot;);
+		m_objects2.push_back(pNewObject);
+		m_nObjectsTwo = m_objects2.size();
+		return m_nObjectsTwo - 1;
+	}
+	
+	return -99;
+	
+}
+
+virtual void RunTimeReleaseObjects(std::vector&lt;GameObject*&gt;&amp; objects, int index)
+{
+	printf(&quot;오브젝트 하나를 삭제 했어&quot;);
+	if (index &gt;= 0 &amp;&amp; index &lt; objects.size()) {
+		m_b2World-&gt;DestroyBody(objects[index]-&gt;m_pBody);
+		delete objects[index]; // 객체 삭제
+		objects.erase(objects.begin() + index); // 벡터에서 제거
+		m_nIndexPlayerOne--;
+		m_nObjectsOne--;
+	}
+}
+</code></pre></details><p>쌓이는 높이에 따른 카메라 움직임</p><details><summary>코드 보기</summary><pre><code>Point2D Scene::CheckTopPostion(std::vector&lt;GameObject*&gt;&amp; objects)	//위치를 읽어서 카메라에게 전달.
+{
+	Point2D topPoint(0.0f, -200.0f);	//바닥에 있는 블러과 동일한 위치에 대해 저장(바닥보다 낮은 블럭에 대해선 중요치않으니까)
+	for (int i = 0; i &lt; objects.size(); i++)
+	{
+		if (objects[i]-&gt;m_bgravity)
+		{
+			if (topPoint.y &lt;= objects[i]-&gt;m_pBody-&gt;GetPosition().y)	//만약 더 크거나 같으면
+			{
+				topPoint.y = objects[i]-&gt;m_pBody-&gt;GetPosition().y;
+			}
+		}
+	}
+	return topPoint;
+}
+
+</code></pre></details><p>기본적으로 플레이어1,2는 각자에 Camera를 따로 갖고 있으며 각자 현재 조작 중인 블럭에 대한 소유권이 bool 값으로 설정되어있으며 충돌 시에 해당 bool 값이 false가 되며 조작이 불가하며 이때부터 Box2D에 회전과 같은 값이 적용되기 시작한다.</p><h3>02. 형상관리</h3><h3>03. PPT 발표자료</h3><p><a href="tower.pdf">발표 자료 열기 (PDF) ↗</a></p><h3>개발 중 겪은 문제</h3><p><strong>🩹 팀원과의 다툼</strong></p><p>상대 팀원은 클라이언트 지망이 아닌 백엔드 개발자 지망생이라 전체적인 개발에 총 책임과 역할 분배에 어려움에 있어서 서로간에 이해관계에서 약간의 다툼이 존재하였습니다. 하지만 제가 더욱 분발하여 리드한 결과 상대도 문제 없이 따르기 시작하여 평가에 영향을 주지 않는 선에서 성공적으로 프로젝트를 완수했습니다.</p><p><strong>🛠 형상관리의 어려움</strong></p><p>Git을 적극 활용하기 이전 제대로된 경험이 없던 시절에 프로젝트였기에 처음 팀원과 협업 할 때 제대로 활용을 못하고 물리적으로 압축 공유를 하다 보니 실시간 공유에 어려움이 있었고 Merge 또한 생각조차 못했던 시기였다. Git을 이용한 형상관리는 프로젝트 막바지에 이르러서 최종 이전 프로젝트 확인 절차 상으로 공유하는 정도로만 사용하여서 Git에 중요성을 잘 모르던 시기였다</p></section>
+<nav><a href="../index.html#item3">← 목록으로</a><a href="#top">맨 위로 ↑</a></nav></main></body></html>

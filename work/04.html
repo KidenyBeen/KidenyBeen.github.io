@@ -1,0 +1,121 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>닌자 푸르츠 모작 · 모바일 · 안재모</title><link rel="stylesheet" href="../portfolio.css"></head>
+<body id="top"><header><nav><a href="../index.html#item4">← 목록으로</a><a href="../index.html#contact">연락처</a></nav></header>
+<main class="detail"><small> 2025년 4월 8일 → 2025년 6월 16일  ·  개인 프로젝트</small><h1>닌자 푸르츠 모작 · 모바일</h1><strong>Java · Android Studio</strong><p class="lead">과일을 베는 동작을 판정할 때 사각형의 겹침만으로는 입력을 구분하기 어려웠습니다. 터치가 시작되고 끝나는 시점과 방향까지 다루도록 충돌 판정 인터페이스를 확장했습니다.</p><div class="links"><a href="https://youtu.be/ST1bCBjE1sI">시연 영상 ↗</a><a href="https://github.com/KidenyBeen/spgp_2025_Project">GitHub ↗</a></div>
+<section><h2>개발 기록</h2><p><em>🎨 프로젝트 한 줄 설명 !</em></p><p>전공 강의인 스마트폰게임프로그래밍 한 학기 프로젝트!!</p><p>Android Studio로 게임을 지속 개발하기 위해 생각 해야만 하는 프레임 워크 설계 방법을 배우는 시간!</p><blockquote><em><strong>개발 정보</strong></em></blockquote><p><strong>개발 기간:</strong> 2025/04/08 ~ 2025/06/16</p><p><strong>팀 구성:  1</strong>인</p><p><strong>담당 업무:</strong> 기획, 설계, 개발 </p><p><strong>🔗 </strong>https://youtu.be/ST1bCBjE1sI</p><blockquote><em><strong>회고</strong></em></blockquote><p>사전 Interface 설정이 개발 지속에 어떠한 영향을 끼치는지 배울 수 있었고, 여러 개발 디자인 패턴을  숙지하고 적극 사용 해볼 수 있었던 프로젝트. 스마트폰 기기라는 특성을 활용해 개발해보고 싶었던 게임을 기획하고 적용하면서 개발 아이디어를 확장해 나갈 수 있었던 프로젝트.</p><h2>프로젝트 진행 과정</h2><h3>01. 요구사항정의</h3><ul><li> 자유 주제 선정</li></ul><ul><li> 강의 시간 중 정해진 프레임워크 확장 개발</li></ul><ul><li> 프레임워크 확장은 가능하지만 변경은 불가</li></ul><ul><li> 강의 중간에 배웠던 게임 주제는 제외</li></ul><p>강의 중간에 배웠던 게임들은 </p><p>드래곤 플라이트, 쿠키런, 타워 디펜스, 리듬 게임 4가지 유형</p><p>이외에 것을 생각 도중 스마트폰 기기가 PC와 다른 점은 터치 &amp; 슬라이드가 있다는 점을 포인트 삼아 기획.</p><p>닌자 후르츠라는 예전 모바일 게임이 생각나 그것을 모작 하기로 결정하였습니다.</p><h3>02. 기능 개발</h3><p>Path 기반 마스킹 처리</p><p>점과 사각형 간 충돌 처리</p><details><summary>코드 보기</summary><pre><code>package com.example.ajm1222.and.heroondoma.game;
+
+ @Override
+    public void update() {
+     ArrayList&lt;IGameObject&gt; dots = scene.objectsAt(MainScene.Layer.TouchDot);
+        for(int d = dots.size() - 1 ; d &gt;= 0; d--)
+        {
+            TouchDot dot = (TouchDot)dots.get(d);
+            ArrayList&lt;IGameObject&gt; Fruitss = scene.objectsAt(MainScene.Layer.Fruit);
+            for(int f = Fruitss.size()- 1 ; f &gt;= 0; f--)
+            {
+                Fruits fruit = (Fruits)Fruitss.get(f);
+                if(CollisionHelper.collides(dot,fruit))
+                {
+                    scene.remove(fruit);
+                }
+            }
+        }
+    }
+</code></pre></details><p>터치 입력 기반 판정</p><details><summary>코드 보기</summary><pre><code>package com.example.ajm1222.and.heroondoma.game;
+
+@Override
+    public boolean onTouchEvent(MotionEvent event) { //터치 이벤트를 좀 더 상세히 설정할 필요가 있다.
+        //return fighter.onTouch(event);
+        float[] pts = Metrics.fromScreen(event.getX(), event.getY());
+        float x = pts[0], y = pts[1];
+
+        switch (event.getAction()) {
+            case MotionEvent.ACTION_DOWN: {
+                // TouchDot 하나 생성해서 Scene에 등록
+                TouchDot dot = TouchDot.get(x, y);
+                add(MainScene.Layer.TouchDot, dot);
+                activeDot = dot;
+                break;
+            }
+
+            case MotionEvent.ACTION_MOVE: {
+                if (activeDot != null) {
+                    activeDot.setPosition(x, y); // 실시간 위치 갱신
+                }
+                break;
+            }
+
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL: {
+                if (activeDot != null) {
+                    remove(MainScene.Layer.TouchDot, activeDot); // Scene에서 제거 (자동 재활용)
+                    activeDot = null;
+                }
+                break;
+            }
+        }
+        return true;
+    }
+</code></pre></details><p>Fade In Overlay 연출</p><details><summary>코드 보기</summary><pre><code>package com.example.ajm1222.and.heroondoma.game;
+
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+
+import com.example.ajm1222.and.a2dg.framework.interfaces.IGameObject;
+import com.example.ajm1222.and.a2dg.framework.view.GameView;
+import com.example.ajm1222.and.a2dg.framework.view.Metrics;
+
+public class FadeInOverlay implements IGameObject
+{
+	```
+		public FadeInOverlay(MainScene mainScene) {
+
+        this.scene = mainScene;
+        paint.setColor(Color.BLACK);
+    }
+    
+    @Override
+    public void update() {
+        elapsed += GameView.frameTime;
+        alpha = 1.0f - (elapsed / duration);
+        if (alpha &lt;= 0f) {
+            scene.remove(MainScene.Layer.ui, this); // 자동 제거
+        }
+    }
+    
+     @Override
+    public void draw(Canvas canvas) {
+        if (alpha &lt;= 0f) return;
+        paint.setAlpha((int)(alpha * 255));
+        canvas.drawRect( 0,-500, Metrics.width, 3000, paint);
+    }
+
+}</code></pre></details><p>Generator 기반 반복 생성 시스템</p><details><summary>코드 보기</summary><pre><code>package com.example.ajm1222.and.heroondoma.game;
+public class FruitsGenerator implements IGameObject {
+	 ```
+	 @Override
+    public void update()
+    {
+	    ```
+    }
+    
+	 private void generate()
+	    {
+	        int index = random.nextInt(8);
+	        // 화면 테두리 바깥 원형 랜덤 위치 생성
+	        double angle = random.nextFloat() * Math.PI * 2;
+	
+	        float spawnRadius = Math.max(Metrics.width, Metrics.height) + 200f;
+	        float spawnX = Metrics.width / 2f + (float)(Math.cos(angle) * spawnRadius);
+	        float spawnY = Metrics.height / 2f + (float)(Math.sin(angle) * spawnRadius);
+	
+	        // 내부 목표 지점 (테두리 안쪽 랜덤)
+	        float targetX = random.nextFloat() * Metrics.width;
+	        float targetY = random.nextFloat() * Metrics.height;
+	
+	
+	        scene.add(Fruits.get(index,spawnX,spawnY,targetX,targetY));
+	    }
+}
+</code></pre></details><h3>03. 형상관리</h3><h3>개발 중 겪은 문제</h3><p><strong>🛠 기능 확장에서의 어려움</strong></p><p>정해진 인터페이스를 적극 활용해야 하는 환경 속에서 어느 부분을 어떻게 확장해야지 앞으로 기획한 내용을 구현할지 생각해 내는 것에 어려움이 있었고, 현재 인터페이스 표현에 한계점을 찾아내는 것이 가장 어려운 부분 이었던 것 같았습니다. 특히 기획한 게임에서 단순 AABB 충돌 판정 만으론 어려운 연산이 필요 하였고 거기에 더해 충돌 처리 중 시작과 끝에 시간 연산과 방향 또한 중요한 부분 이었기에 더욱 어려운 면이 있었던 것 같습니다. 하지만 기존에 Game Engine에서에 충돌 처리 경험을 바탕으로 충돌 판정에 대한 인터페이스를 확장 및 로직을 추가 설계하여 해결 하였습니다.</p></section>
+<nav><a href="../index.html#item4">← 목록으로</a><a href="#top">맨 위로 ↑</a></nav></main></body></html>
